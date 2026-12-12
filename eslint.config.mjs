@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Lecteur TurboMédia Studio (script compilé) et jumeaux .js générés des catalogues / exports.
+    "public/vendor/**",
+    "public/catalogs/**/*.js",
   ]),
 ]);
 

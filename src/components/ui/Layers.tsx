@@ -9,7 +9,8 @@ import { MarkCollectionVisited } from "@/components/ui/MarkCollectionVisited";
 import { MarkEntryVisited } from "@/components/ui/MarkEntryVisited";
 import { MarkProjectVisited } from "@/components/ui/MarkProjectVisited";
 import { ProjectGrid } from "@/components/ui/ProjectGrid";
-import { FORMAT_LABEL, KIND_BADGE, KIND_LABEL } from "@/lib/labels";
+import { sequenceHeading } from "@/lib/catalog";
+import { FORMAT_LABEL, KIND_BADGE, entryLabel, isWideEntry } from "@/lib/labels";
 import { layerHref, type LayerPath } from "@/lib/layers";
 import type { Collection, Entry, Project, ProjectFormat } from "@/types";
 import logoImage from "../../../public/logo.png";
@@ -147,11 +148,20 @@ const PRIMARY: Record<ProjectFormat, { kind: Entry["kind"]; heading: string } | 
   mixed: null,
 };
 
+/** Chapitre ou épisode : une séquence du turbomédia du projet. */
+const isSequenceEntry = (entry: Entry) => entry.kind === "turbomedia" && entry.sequence !== undefined;
+
 function ProjectLayer({ collection, project }: { collection: Collection; project: Project }) {
   const format = project.format ?? "mixed";
-  const primary = PRIMARY[format];
-  const main = primary ? project.entries.filter((e) => e.kind === primary.kind) : [];
-  const rest = main.length ? project.entries.filter((e) => e.kind !== primary?.kind) : project.entries;
+  // Les séquences du turbomédia sont les chapitres / épisodes du projet, quel que soit son format
+  // (hors one-shot et mur, qui ont leur propre présentation).
+  const sequenced = format === "oneshot" || format === "wall" ? [] : project.entries.filter(isSequenceEntry);
+  const legacy = PRIMARY[format];
+  const primary = sequenced.length
+    ? { kind: "turbomedia" as const, heading: sequenceHeading(format, project.sequenceLabel) }
+    : legacy;
+  const main = sequenced.length ? sequenced : legacy ? project.entries.filter((e) => e.kind === legacy.kind) : [];
+  const rest = main.length ? project.entries.filter((e) => !main.includes(e)) : project.entries;
   const oneShot = format === "oneshot" && project.entries.length > 0 ? project.entries[0] : null;
   // En one-shot, la première entrée est la pièce principale ; les suivantes passent en contenus associés.
   const extra = format === "wall" ? [] : oneShot ? project.entries.slice(1) : rest;
@@ -181,7 +191,7 @@ function ProjectLayer({ collection, project }: { collection: Collection; project
       {primary && main.length > 0 && (
         <section className="layer-section" aria-label={primary.heading}>
           <h2 className="layer-section__title">{primary.heading}</h2>
-          {primary.kind === "chapter" ? <ChapterList collectionSlug={collection.slug} projectSlug={project.slug} entries={main} /> : grid(main)}
+          {primary.kind === "chapter" || primary.kind === "turbomedia" ? <ChapterList collectionSlug={collection.slug} projectSlug={project.slug} entries={main} /> : grid(main)}
         </section>
       )}
       {hasExtra && (
@@ -195,11 +205,10 @@ function ProjectLayer({ collection, project }: { collection: Collection; project
 }
 
 function OneShotEntry({ collection, project, entry }: { collection: Collection; project: Project; entry: Entry }) {
-  const wide = entry.kind === "pdf" || entry.kind === "video";
   return (
-    <article className={wide ? "leaf leaf--wide" : "leaf"}>
+    <article className={isWideEntry(entry) ? "leaf leaf--wide" : "leaf"}>
       <header className="leaf__header">
-        <span className="leaf__kind">{KIND_LABEL[entry.kind]}</span>
+        <span className="leaf__kind">{entryLabel(entry)}</span>
         <h3>{entry.title}</h3>
         {entry.description && <p>{entry.description}</p>}
       </header>
@@ -230,14 +239,12 @@ function EntryLayer({ collection, project, entry }: { collection: Collection; pr
   const index = project.entries.indexOf(entry);
   const prev = project.entries[index - 1];
   const next = project.entries[index + 1];
-  // Le PDF et la vidéo gagnent à occuper toute la largeur ; les planches restent en colonne de lecture.
-  const wide = entry.kind === "pdf" || entry.kind === "video";
-
+  // Les lecteurs (PDF, vidéo, turbomédia) occupent toute la largeur ; les planches restent en colonne de lecture.
   return (
-    <article className={wide ? "leaf leaf--wide" : "leaf"}>
+    <article className={isWideEntry(entry) ? "leaf leaf--wide" : "leaf"}>
       <MarkEntryVisited collectionSlug={collection.slug} projectSlug={project.slug} entrySlug={entry.slug} />
       <header className="leaf__header">
-        <span className="leaf__kind">{KIND_LABEL[entry.kind]}</span>
+        <span className="leaf__kind">{entryLabel(entry)}</span>
         <h1 tabIndex={-1}>{entry.title}</h1>
         {entry.description && <p>{entry.description}</p>}
       </header>
