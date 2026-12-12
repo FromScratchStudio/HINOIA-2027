@@ -28,6 +28,21 @@
           "html": "<p>Index évolutif des assets de production.</p>"
         }
       ]
+    },
+    {
+      "id": "exemple-turbomedia",
+      "title": "Projet d’exemple",
+      "subtitle": "Démonstration turbomédia",
+      "year": "2026",
+      "description": "Export de démonstration de TurboMédia Studio, repris de HINOIA-CATALOG. Sert d’exemple au README.",
+      "tags": [
+        "Démo",
+        "Turbomédia",
+        "Texte animé"
+      ],
+      "format": "series",
+      "cover": "projects/exemple-turbomedia/assets/logo.svg",
+      "path": "projects/exemple-turbomedia/sequence.json"
     }
   ]
 }

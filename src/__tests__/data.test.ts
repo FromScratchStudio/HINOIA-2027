@@ -132,4 +132,23 @@ describe("data helpers", () => {
     expect(getEntry("norush", "when-i-get-free", "nope")).toBeNull();
     expect(getEntry("nope", "when-i-get-free", "scenario")).toBeNull();
   });
+
+  it("the README example (assets/exemple-turbomedia) turns its sequences into chapters", () => {
+    const project = getProject("assets", "exemple-turbomedia");
+    expect(project).not.toBeNull();
+    expect(project?.format).toBe("series");
+    expect(project?.thumbnail).toBe("/catalogs/assets/projects/exemple-turbomedia/assets/logo.svg");
+
+    const chapters = project?.entries ?? [];
+    expect(chapters.map((e) => [e.slug, e.title])).toEqual([
+      ["titre", "Titre"],
+      ["logo", "Logo"],
+    ]);
+    const first = getEntry("assets", "exemple-turbomedia", "titre");
+    expect(first?.kind).toBe("turbomedia");
+    if (first?.kind !== "turbomedia") return;
+    expect(first.src).toBe("/catalogs/assets/projects/exemple-turbomedia/sequence.json");
+    expect(first.sequence).toBe(0);
+    expect(first.unit).toBe("Chapitre 01");
+  });
 });

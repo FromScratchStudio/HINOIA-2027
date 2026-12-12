@@ -4,6 +4,10 @@ Chaque collection HINOIA est décrite par **son propre catalogue**, et le format
 chapitres et épisodes est le **turbomédia** exporté par TurboMédia Studio. Les chapitres et épisodes ne sont pas
 listés à la main : ce sont les **séquences** du turbomédia.
 
+> Exemple complet dans le dépôt : `public/catalogs/assets/projects/exemple-turbomedia/` (l'export de démonstration
+> de HINOIA-CATALOG, publié en `series`), visible sur `/collections/assets/exemple-turbomedia/`. Voir la section
+> « Example » du [README](../README.md).
+
 ## Arborescence
 
 ```

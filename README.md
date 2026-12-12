@@ -93,6 +93,50 @@ It copies the export to `public/catalogs/norush/projects/itinerance/`, adds or u
 `collection-catalog.json` (hand-written fields are kept on republish) and publishes the collection in
 `data/site.json` if needed. `npm run catalog:pack` (also run before every build) refreshes the `.js` twins.
 
+### Example: `assets/exemple-turbomedia`
+
+The ASSETS collection ships the TurboMédia Studio demo export from
+[HINOIA-CATALOG](https://github.com/FromScratchStudio/HINOIA-CATALOG) as a working reference. It was published with:
+
+```bash
+npm run catalog:add -- ../HINOIA-CATALOG/projects/exemple --collection assets --id exemple-turbomedia \
+  --title "Projet d’exemple" --subtitle "Démonstration turbomédia" --year 2026 \
+  --tags "Démo,Turbomédia,Texte animé" --format series
+```
+
+which produced:
+
+```
+public/catalogs/assets/
+  collection-catalog.json / .js          ← project entry added (hand-written fields kept)
+  projects/exemple-turbomedia/
+    sequence.json / sequence.js           ← the export, with its .js twin
+    assets/logo.svg                       ← also used as the project cover
+```
+
+```json
+{
+  "id": "exemple-turbomedia",
+  "title": "Projet d’exemple",
+  "format": "series",
+  "cover": "projects/exemple-turbomedia/assets/logo.svg",
+  "path": "projects/exemple-turbomedia/sequence.json"
+}
+```
+
+The export holds two sequences (« Titre », « Logo »), so the site builds two chapters, each playing only its own
+sequence:
+
+| Page | URL |
+| --- | --- |
+| Project (chapter list) | `/collections/assets/exemple-turbomedia/` |
+| Chapitre 01 — Titre | `/collections/assets/exemple-turbomedia/titre/` |
+| Chapitre 02 — Logo | `/collections/assets/exemple-turbomedia/logo/` |
+
+With `"format": "oneshot"` the same export would instead play in full on the project page, with its sequences as a
+table of contents. `src/__tests__/data.test.ts` checks this example; remove the project from the catalog (and its
+folder) together with that test if you no longer want it.
+
 Other assets (thumbnails, images, PDFs…) go under `public/`, referenced by `/…` URLs or by paths relative to the
 collection catalog. Full guide: [docs/turbomedia.md](docs/turbomedia.md).
 
