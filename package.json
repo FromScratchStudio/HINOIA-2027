@@ -4,11 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/catalog-pack.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "catalog:add": "node scripts/catalog-add.mjs",
+    "catalog:pack": "node scripts/catalog-pack.mjs"
   },
   "dependencies": {
     "next": "16.3.5",

@@ -1,4 +1,7 @@
 import { describe, it, expect } from "vitest";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import siteConfig from "../../data/site.json";
 import {
   getSiteData,
   getCollections,
@@ -18,6 +21,25 @@ describe("data helpers", () => {
   it("getShowcase returns an array", () => {
     const showcase = getShowcase();
     expect(Array.isArray(showcase)).toBe(true);
+  });
+
+  it("site.json lists collections by slug, each with its own collection catalog", () => {
+    expect(siteConfig.collections.every((slug) => typeof slug === "string")).toBe(true);
+    for (const slug of siteConfig.collections) {
+      expect(existsSync(join(process.cwd(), "public", "catalogs", slug, "collection-catalog.json"))).toBe(true);
+    }
+    expect(getCollections().map((c) => c.slug)).toEqual(siteConfig.collections);
+  });
+
+  it("every turbomedia project points to an exported sequence.json", () => {
+    for (const col of getCollections()) {
+      for (const proj of col.projects) {
+        for (const entry of proj.entries) {
+          if (entry.kind !== "turbomedia" || !entry.src.startsWith("/")) continue;
+          expect(existsSync(join(process.cwd(), "public", ...entry.src.split("/").filter(Boolean)))).toBe(true);
+        }
+      }
+    }
   });
 
   it("getCollections returns all collections", () => {
@@ -68,7 +90,7 @@ describe("data helpers", () => {
   });
 
   it("every entry carries a known leaf kind and its payload", () => {
-    const kinds = ["html", "text", "image", "audio", "pdf", "chapter", "link", "video"];
+    const kinds = ["html", "text", "image", "audio", "pdf", "chapter", "link", "video", "turbomedia"];
     for (const col of getCollections()) {
       for (const proj of col.projects) {
         for (const entry of proj.entries) {
@@ -90,6 +112,7 @@ describe("data helpers", () => {
           if (entry.kind === "chapter") expect(Array.isArray(entry.pages)).toBe(true);
           if (entry.kind === "link") expect(typeof entry.url).toBe("string");
           if (entry.kind === "video") expect(Boolean(entry.src || entry.embed)).toBe(true);
+          if (entry.kind === "turbomedia") expect(typeof entry.src).toBe("string");
         }
       }
     }

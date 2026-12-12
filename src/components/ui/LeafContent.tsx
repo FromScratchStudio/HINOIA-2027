@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { TurboMediaViewer } from "@/components/ui/TurboMediaViewer";
 import type { Entry } from "@/types";
 
 interface LeafContentProps {
@@ -18,7 +19,7 @@ type ChapterMode = (typeof CHAPTER_MODES)[number]["value"];
 
 /**
  * Rend une feuille de fin de parcours dans la forme qui lui convient :
- * page rédigée, texte, galerie image, audio, PDF, chapitre illustré, vidéo, ou lien externe.
+ * page rédigée, texte, galerie image, audio, PDF, chapitre illustré, vidéo, turbomédia, ou lien externe.
  */
 export function LeafContent({ entry }: LeafContentProps) {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -198,6 +199,10 @@ export function LeafContent({ entry }: LeafContentProps) {
           )}
         </div>
       );
+      break;
+
+    case "turbomedia":
+      body = <TurboMediaViewer entry={entry} />;
       break;
 
     case "link":

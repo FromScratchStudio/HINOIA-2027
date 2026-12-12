@@ -9,6 +9,7 @@ export const KIND_LABEL: Record<Entry["kind"], string> = {
   chapter: "Chapitre",
   link: "Ressource externe",
   video: "Vidéo",
+  turbomedia: "Turbomédia",
 };
 
 /** Libellés courts, pour les badges de cartes. */
@@ -21,6 +22,7 @@ export const KIND_BADGE: Record<Entry["kind"], string> = {
   chapter: "Chapitre",
   link: "Ressource",
   video: "Vidéo",
+  turbomedia: "Turbomédia",
 };
 
 export const FORMAT_LABEL: Record<ProjectFormat, string> = {
@@ -30,3 +32,11 @@ export const FORMAT_LABEL: Record<ProjectFormat, string> = {
   video: "Vidéo",
   mixed: "Projet",
 };
+
+/** Libellé au-dessus du titre d'une feuille : l'unité d'un turbomédia (« Chapitre 02 »), sinon sa nature. */
+export function entryLabel(entry: Entry): string {
+  return entry.kind === "turbomedia" && entry.unit ? entry.unit : KIND_LABEL[entry.kind];
+}
+
+/** Les feuilles qui gagnent à occuper toute la largeur (lecteurs) plutôt qu'une colonne de lecture. */
+export const isWideEntry = (entry: Entry) => entry.kind === "pdf" || entry.kind === "video" || entry.kind === "turbomedia";

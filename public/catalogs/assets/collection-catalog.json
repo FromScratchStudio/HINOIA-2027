@@ -1,0 +1,33 @@
+{
+  "id": "col-6",
+  "title": "ASSETS",
+  "description": "Ressources visuelles et documents de production centralisés.",
+  "thumbnail": "/assets/collections/assets/thumbnail.jpg",
+  "projects": [
+    {
+      "id": "proj-12",
+      "slug": "bibliotheque-de-production",
+      "title": "Bibliothèque de production",
+      "description": "Référentiel des ressources de travail.",
+      "thumbnail": "/assets/collections/assets/thumbnails/bibliotheque-de-production.jpg",
+      "tags": [
+        "ressources",
+        "production",
+        "référentiel"
+      ],
+      "overview": "Collection destinée au chargement dynamique de ressources sans modification du core.",
+      "format": "mixed",
+      "entries": [
+        {
+          "id": "e-16",
+          "slug": "index-des-ressources",
+          "kind": "html",
+          "source": "inline",
+          "title": "Index des ressources",
+          "description": "Point d’entrée des assets de la collection.",
+          "html": "<p>Index évolutif des assets de production.</p>"
+        }
+      ]
+    }
+  ]
+}

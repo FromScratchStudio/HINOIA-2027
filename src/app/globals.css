@@ -278,6 +278,21 @@ html, body { height: 100%; overflow: hidden; }
 .video-frame { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); background: var(--panel); }
 .video-frame video, .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
 
+/* Feuille « turbomédia » — lecteur TurboMédia Studio, au format de la scène du projet. */
+.turbomedia { display: grid; gap: var(--gap); }
+/* Toute la largeur, sans dépasser la hauteur de l'écran : la largeur se déduit du format de la scène. */
+.turbomedia__stage { position: relative; aspect-ratio: var(--turbomedia-ratio, 16 / 9); width: min(100%, calc((100dvh - var(--bar-h) - 2rem) * var(--turbomedia-ratio, 16 / 9))); margin-inline: auto; border: 1px solid var(--line); background: #000; }
+.turbomedia__host { position: absolute; inset: 0; }
+.turbomedia__host > * { width: 100%; height: 100%; }
+.turbomedia__state { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 1rem; color: var(--muted); font-size: .7rem; letter-spacing: .24em; text-align: center; text-transform: uppercase; pointer-events: none; }
+.turbomedia__state--error { color: var(--foreground); letter-spacing: .08em; text-transform: none; }
+.turbomedia__sequences { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); display: grid; gap: 1px; background: var(--line); }
+.turbomedia__sequences .chapter-row { width: 100%; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.turbomedia__sequences .chapter-row:disabled { cursor: progress; opacity: .6; }
+.turbomedia__sequences .chapter-row[aria-current="true"] { background: var(--panel-active); }
+.leaf-viewer--turbomedia.is-fullscreen .turbomedia { height: 100%; }
+.leaf-viewer--turbomedia.is-fullscreen .turbomedia__stage { width: min(100%, calc((100dvh - var(--fs-toolbar, 3.5rem) - 1rem) * var(--turbomedia-ratio, 16 / 9))); border: 0; }
+
 /* Format « wall » — les éléments s'accumulent dans une longue coulée. */
 .wall-feed { display: grid; gap: 1px; max-width: var(--reader); margin: 0 auto; border: 1px solid var(--line); background: var(--line); }
 .wall-card { position: relative; display: grid; gap: .65rem; padding: clamp(1rem, 2.8vw, 1.6rem) clamp(1rem, 3vw, 2rem); background: var(--background); transition: background .3s var(--ease); }

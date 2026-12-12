@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { layerHref } from "@/lib/layers";
+import { THEME_EVENT } from "@/lib/turbomedia";
 import type { Collection } from "@/types";
 import logoImage from "../../../public/logo.png";
 
@@ -43,6 +44,8 @@ export function Nav({ backHref, onWelcome, collections, pathname, menuOpen, onMe
     const next = root.dataset.theme === "light" ? "dark" : "light";
     root.dataset.theme = next;
     try { localStorage.setItem("hinoia-theme", next); } catch {}
+    // Les lecteurs turbomédia ouverts suivent le thème (même évènement que le catalogue HINOIA).
+    document.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: next }));
   };
 
   const current = (href: string) => (pathname === href ? "page" : undefined);

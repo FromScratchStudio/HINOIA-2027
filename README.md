@@ -30,7 +30,9 @@ src/
     ShowcaseCarousel.tsx
     GridCard.tsx
   lib/
-    data.ts              # JSON data accessors
+    data.ts              # build-time loader (site.json + collection catalogs)
+    catalog.ts           # collection catalog → site model (turbomedia sequences → chapters/episodes)
+    turbomedia.ts        # browser side: shared player loading, sequence extraction
   store/
     viewer.ts            # Zustand store (persisted to localStorage)
   types/
@@ -45,17 +47,27 @@ public/assets/           # Local media assets (images, gifs, videos)
 
 ## Data model
 
-The entire content layer lives in `data/site.json`. No database is required. Assets are referenced by relative URL paths under `public/assets/`.
+No database, no CMS. Content is read at build time:
 
 ```
-SiteData
-├── showcase[]        ShowcaseItem  (image | gif | video)
-└── collections[]     Collection
-    ├── projects[]    Project
-    │   ├── drafts[]  string (image URLs)
-    │   └── chapters[] Chapter
-    │       └── pages[] string (image URLs)
+data/site.json                                  showcase + ordered list of published collection slugs
+public/catalogs/<collection>/
+  collection-catalog.json                       the collection and its projects (edit this)
+  collection-catalog.js                         generated twin (window.__HINOIA_DATA__ = …)
+  projects/<project>/                           a TurboMédia Studio export, as is
+    sequence.json · sequence.js · assets/…
+public/vendor/turbomedia-player.js              shared TurboMédia player
 ```
+
+```
+Collection (collection-catalog.json)
+└── projects[]          Project — `path` → sequence.json of a TurboMédia export
+    ├── sequences       → chapters (series) / episodes (video) / one reading (oneshot)
+    └── entries[]       extra leaves: html | text | image | audio | pdf | chapter | link | video | turbomedia
+```
+
+**Turbomedia is the default format** for one-shots, chapters and episodes: chapters and episodes are not listed by
+hand, they are the sequences of the project's turbomedia. See [docs/turbomedia.md](docs/turbomedia.md).
 
 ## Getting started
 
@@ -65,13 +77,24 @@ npm run dev        # development server at http://localhost:3000
 npm run build      # production build
 npm test           # run unit tests
 npm run lint       # ESLint
+npm run catalog:add -- <export> --collection <slug>   # publish a TurboMédia Studio export
+npm run catalog:pack                                  # regenerate the .js twins of catalogs
 ```
 
 ## Adding content
 
-1. Place assets under `public/assets/<collection-slug>/` (images, GIFs, videos).
-2. Edit `data/site.json` to reference them by their `/assets/…` URL.
-3. The site rebuilds statically — no API calls, no CMS.
+Publish a TurboMédia Studio export (the project's `export/` folder) into a collection:
+
+```bash
+npm run catalog:add -- <export-folder> --collection norush --id itinerance --format series
+```
+
+It copies the export to `public/catalogs/norush/projects/itinerance/`, adds or updates the project in
+`collection-catalog.json` (hand-written fields are kept on republish) and publishes the collection in
+`data/site.json` if needed. `npm run catalog:pack` (also run before every build) refreshes the `.js` twins.
+
+Other assets (thumbnails, images, PDFs…) go under `public/`, referenced by `/…` URLs or by paths relative to the
+collection catalog. Full guide: [docs/turbomedia.md](docs/turbomedia.md).
 
 ## Local persistence
 
